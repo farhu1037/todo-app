@@ -2,7 +2,7 @@
 import TodoInput from "./TodoInput.vue";
 import TodoHeader from "./TodoHeader.vue";
 import TodoList from "./TodoList.vue";
-import { computed, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 
 const todos = ref([]);
 const todoFilter = ref("All");
@@ -10,8 +10,15 @@ const editingIndex = ref(null);
 const editingText = ref("");
 const isEditingMode = ref(false);
 
+watch(todos, (newTodo) => {
+  localStorage.setItem("todo", JSON.stringify(newTodo))
+}, {deep: true})
+
+
+
 function addItem(text) {
   todos.value.push({ id: Date.now(), item: text, done: false });
+  let getTodos = JSON.parse(localStorage.getItem("todo"))
 }
 
 function deleteItem(item) {
@@ -42,6 +49,14 @@ const filteredItems = computed(() => {
     return todos.value.filter((t) => t.done);
   if (todoFilter.value === "Pending") return todos.value.filter((t) => !t.done);
 });
+
+onMounted(() => {
+  let stored = localStorage.getItem("todo")
+  if(stored) {
+    todos.value = JSON.parse(stored)
+  }
+})
+
 </script>
 
 <template>

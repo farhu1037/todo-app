@@ -2,13 +2,16 @@
 import TodoInput from "./TodoInput.vue";
 import TodoHeader from "./TodoHeader.vue";
 import TodoList from "./TodoList.vue";
-import { computed, onMounted, ref, watch } from "vue";
+import ClearAll from "./ClearAll.vue";
+
+import { computed,nextTick, onMounted, ref, watch } from "vue";
 
 const todos = ref([]);
 const todoFilter = ref("All");
 const editingIndex = ref(null);
 const editingText = ref("");
 const isEditingMode = ref(false);
+
 
 watch(todos, (newTodo) => {
   localStorage.setItem("todo", JSON.stringify(newTodo))
@@ -18,7 +21,7 @@ watch(todos, (newTodo) => {
 
 function addItem(text) {
   todos.value.push({ id: Date.now(), item: text, done: false });
-  let getTodos = JSON.parse(localStorage.getItem("todo"))
+
 }
 
 function deleteItem(item) {
@@ -41,6 +44,10 @@ function updateItem(txt) {
 
 function toggleCheckIcon(i) {
   todos.value[i].done = !todos.value[i].done;
+}
+
+function clearAll() {
+  todos.value = [];
 }
 
 const filteredItems = computed(() => {
@@ -76,6 +83,8 @@ onMounted(() => {
       @delete="deleteItem"
       @edit="editItem"
       @toggleCheck="toggleCheckIcon"
+      
     />
+    <ClearAll v-if="todos.length" @clear-all="clearAll" />
   </div>
 </template>
